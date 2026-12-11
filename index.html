@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حساب القروش</title>
+    <style>
+        :root {
+            --green-main: #16a34a;
+            --green-dark: #15803d;
+            --green-soft: #dcfce7;
+            --white: #ffffff;
+            --bg-page: #f0f4f1;
+            --blue-title: #1d4ed8;
+            --red-neg: #dc2626;
+            --text-main: #111827;
+            --text-sub: #4b5563;
+            --border-light: #d1d5db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 95px;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: var(--white);
+            border-bottom: 2px solid var(--green-main);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background-color: var(--white);
+            color: var(--green-main);
+            border: 2px solid var(--green-main);
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn.active {
+            background-color: var(--green-main);
+            color: var(--white);
+        }
+
+        .balance-badge {
+            background-color: var(--green-soft);
+            color: var(--green-dark);
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #bbf7d0;
+        }
+
+        .select-bar {
+            position: sticky;
+            top: 63px;
+            z-index: 45;
+            background-color: var(--green-dark);
+            color: var(--white);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .select-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .btn-close-select {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: var(--white);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .select-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .act-btn {
+            background-color: var(--white);
+            color: var(--green-dark);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .act-history {
+            background-color: #fef08a;
+            color: #854d0e;
+        }
+
+        .act-danger {
+            background-color: var(--red-neg);
+            color: var(--white);
+        }
+
+        .main-wrapper {
+            max-width: 600px;
+            margin: 16px auto;
+            padding: 0 14px;
+        }
+
+        .items-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .entry-card {
+            background-color: var(--white);
+            border: 1.5px solid var(--border-light);
+            border-right: 6px solid var(--green-main);
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.12s ease, background-color 0.2s ease;
+        }
+
+        .entry-card:active {
+            transform: scale(0.985);
+        }
+
+        .entry-card.is-selected {
+            background-color: var(--green-soft);
+            border-color: var(--green-main);
+        }
+
+        .card-top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .blue-title {
+            color: var(--blue-title);
+            font-weight: 800;
+            font-size: 17px;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .card-left-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+
+        .price-pos {
+            color: var(--green-main);
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .price-neg {
+            color: var(--red-neg);
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .date-stamp {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 3px;
+        }
+
+        .card-bottom-row {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .card-bottom-desc {
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .snapshot-balance {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .snapshot-balance.neg-snap {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: var(--red-neg);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-sub);
+        }
+
+        .empty-state p {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .empty-state span {
+            font-size: 13px;
+        }
+
+        .floating-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--green-main);
+            color: var(--white);
+            border: none;
+            font-size: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.45);
+            cursor: pointer;
+            z-index: 40;
+        }
+
+        .floating-btn:active {
+            background-color: var(--green-dark);
+            transform: scale(0.95);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-box {
+            background-color: var(--white);
+            width: 100%;
+            max-width: 440px;
+            border-radius: 16px;
+            padding: 20px;
+            border-top: 6px solid var(--green-main);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .close-circle {
+            background-color: #f3f4f6;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .input-block {
+            margin-bottom: 16px;
+        }
+
+        .input-block label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .input-block input,
+        .input-block textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-block input:focus,
+        .input-block textarea:focus {
+            border-color: var(--green-main);
+        }
+
+        .amount-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .sign-switch {
+            display: flex;
+            border: 1.5px solid var(--border-light);
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .sign-opt {
+            padding: 0 14px;
+            border: none;
+            background-color: var(--white);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .sign-opt.active-plus {
+            background-color: var(--green-main);
+            color: var(--white);
+        }
+
+        .sign-opt.active-minus {
+            background-color: var(--red-neg);
+            color: var(--white);
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 13px;
+            background-color: var(--green-main);
+            color: var(--white);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-edit-top {
+            background-color: var(--green-soft);
+            color: var(--green-dark);
+            border: 1.5px solid var(--green-main);
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .viewer-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .viewer-price-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+
+        .viewer-price-box span {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .viewer-price-box small {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        .viewer-snapshot-line {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .viewer-divider {
+            height: 1px;
+            background-color: #e5e7eb;
+            margin: 14px 0;
+        }
+
+        .viewer-description {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-main);
+            white-space: pre-wrap;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <nav class="nav-tabs">
+            <button id="btn-tab-monthly" class="nav-btn active">الشهري</button>
+            <button id="btn-tab-history" class="nav-btn">السجل</button>
+        </nav>
+        <div class="balance-badge">
+            <span>الصافي:</span>
+            <b id="total-display" dir="ltr">0</b>
+        </div>
+    </header>
+
+    <div id="multi-select-bar" class="select-bar hidden">
+        <div class="select-info">
+            <button id="btn-exit-select" class="btn-close-select">✕</button>
+            <span id="select-counter">1 محدد</span>
+        </div>
+        <div class="select-actions">
+            <button id="btn-select-all" class="act-btn">الكل</button>
+            <button id="btn-soft-delete" class="act-btn act-history">حذف</button>
+            <button id="btn-hard-delete" class="act-btn act-danger">حذف نهائي</button>
+        </div>
+    </div>
+
+    <main class="main-wrapper">
+        <div id="items-container" class="items-grid"></div>
+        <div id="empty-state" class="empty-state">
+            <p>لا توجد بيانات حالياً</p>
+            <span>اضغط على زر + بالأسفل للإضافة</span>
+        </div>
+    </main>
+
+    <button id="floating-add-btn" class="floating-btn">+</button>
+
+    <div id="editor-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-top">
+                <h3 id="modal-heading">إضافة جديدة</h3>
+                <button id="close-editor" class="close-circle">✕</button>
+            </div>
+            
+            <form id="entry-form">
+                <div class="input-block">
+                    <label for="field-title">العنوان *</label>
+                    <input type="text" id="field-title" placeholder="اكتب العنوان هنا..." required>
+                </div>
+
+                <div class="input-block">
+                    <label>القيمة والسعر *</label>
+                    <div class="amount-wrapper">
+                        <div class="sign-switch">
+                            <button type="button" id="sign-plus" class="sign-opt active-plus">+ موجب</button>
+                            <button type="button" id="sign-minus" class="sign-opt">- سالب</button>
+                        </div>
+                        <input type="number" id="field-price" step="any" min="0.01" placeholder="0.00" required>
+                    </div>
+                </div>
+
+                <div class="input-block">
+                    <label for="field-desc">الوصف (اختياري)</label>
+                    <textarea id="field-desc" rows="3" placeholder="تفاصيل إضافية (اختياري)..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-save">✓ حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="viewer-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-top">
+                <button id="btn-trigger-edit" class="btn-edit-top">✎ تعديل</button>
+                <button id="close-viewer" class="close-circle">✕</button>
+            </div>
+            
+            <div class="viewer-content">
+                <div class="viewer-header-row">
+                    <h2 id="view-title" class="blue-title"></h2>
+                    <div class="viewer-price-box">
+                        <span id="view-price" dir="ltr"></span>
+                        <small id="view-date" dir="ltr"></small>
+                    </div>
+                </div>
+                <div id="view-snapshot" class="viewer-snapshot-line"></div>
+                <div class="viewer-divider"></div>
+                <p id="view-desc" class="viewer-description"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let records = JSON.parse(localStorage.getItem('basil_money_records')) || [];
+        let activeTab = 'monthly';
+        let selectedSet = new Set();
+        let selectMode = false;
+        let chosenSign = '+';
+        let editTargetId = null;
+        let viewTargetId = null;
+
+        const itemsContainer = document.getElementById('items-container');
+        const emptyState = document.getElementById('empty-state');
+        const totalDisplay = document.getElementById('total-display');
+        const btnTabMonthly = document.getElementById('btn-tab-monthly');
+        const btnTabHistory = document.getElementById('btn-tab-history');
+        const floatingAddBtn = document.getElementById('floating-add-btn');
+
+        const multiSelectBar = document.getElementById('multi-select-bar');
+        const selectCounter = document.getElementById('select-counter');
+        const btnExitSelect = document.getElementById('btn-exit-select');
+        const btnSelectAll = document.getElementById('btn-select-all');
+        const btnSoftDelete = document.getElementById('btn-soft-delete');
+        const btnHardDelete = document.getElementById('btn-hard-delete');
+
+        const editorModal = document.getElementById('editor-modal');
+        const modalHeading = document.getElementById('modal-heading');
+        const closeEditor = document.getElementById('close-editor');
+        const entryForm = document.getElementById('entry-form');
+        const fieldTitle = document.getElementById('field-title');
+        const fieldPrice = document.getElementById('field-price');
+        const fieldDesc = document.getElementById('field-desc');
+        const signPlus = document.getElementById('sign-plus');
+        const signMinus = document.getElementById('sign-minus');
+
+        const viewerModal = document.getElementById('viewer-modal');
+        const closeViewer = document.getElementById('close-viewer');
+        const btnTriggerEdit = document.getElementById('btn-trigger-edit');
+        const viewTitle = document.getElementById('view-title');
+        const viewPrice = document.getElementById('view-price');
+        const viewDate = document.getElementById('view-date');
+        const viewSnapshot = document.getElementById('view-snapshot');
+        const viewDesc = document.getElementById('view-desc');
+
+        function persistRecords() {
+            localStorage.setItem('basil_money_records', JSON.stringify(records));
+        }
+
+        function getFormattedDate() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}/${m}/${day}`;
+        }
+
+        function sanitize(text) {
+            const el = document.createElement('div');
+            el.textContent = text;
+            return el.innerHTML;
+        }
+
+        function formatNumber(num) {
+            const rounded = Math.round((num + Number.EPSILON) * 100) / 100;
+            return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+
+        // حساب الرصيد لحظة كل معاملة شهرية (الأحدث في الأعلى والأقدم في الأسفل)
+        function computeMonthlyBalances() {
+            const balanceMap = new Map();
+            const monthlyOnly = records.filter(r => !r.archived);
+            let running = 0;
+            for (let i = monthlyOnly.length - 1; i >= 0; i--) {
+                const item = monthlyOnly[i];
+                running += (item.sign === '+' ? item.price : -item.price);
+                balanceMap.set(item.id, running);
+            }
+            return { balanceMap, currentNet: running };
+        }
+
+        function renderApp() {
+            const list = records.filter(r => activeTab === 'monthly' ? !r.archived : r.archived);
+            const { balanceMap, currentNet } = computeMonthlyBalances();
+
+            totalDisplay.textContent = (currentNet > 0 ? '+' : '') + formatNumber(currentNet);
+            totalDisplay.style.color = currentNet >= 0 ? '#15803d' : '#dc2626';
+
+            floatingAddBtn.style.display = activeTab === 'monthly' ? 'flex' : 'none';
+            btnSoftDelete.style.display = activeTab === 'monthly' ? 'inline-block' : 'none';
+
+            itemsContainer.innerHTML = '';
+
+            if (list.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            list.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'entry-card';
+                if (selectedSet.has(item.id)) {
+                    card.classList.add('is-selected');
+                }
+
+                const priceStyle = item.sign === '+' ? 'price-pos' : 'price-neg';
+                const snapVal = balanceMap.get(item.id);
+                const hasSnap = !item.archived && typeof snapVal === 'number';
+                const snapText = hasSnap ? `${snapVal >= 0 ? '' : '-'}${formatNumber(Math.abs(snapVal))}` : '';
+                const snapClass = hasSnap && snapVal < 0 ? 'snapshot-balance neg-snap' : 'snapshot-balance';
+
+                card.innerHTML = `
+                    <div class="card-top-section">
+                        <div class="blue-title">${sanitize(item.title)}</div>
+                        <div class="card-left-meta">
+                            <span class="${priceStyle}" dir="ltr">${item.sign}${formatNumber(item.price)}</span>
+                            <span class="date-stamp" dir="ltr">${item.date}</span>
+                        </div>
+                    </div>
+                    <div class="card-bottom-row">
+                        <div class="card-bottom-desc">${item.desc ? sanitize(item.desc) : ''}</div>
+                        ${hasSnap ? `<span class="${snapClass}" dir="ltr">الرصيد: ${snapText}</span>` : ''}
+                    </div>
+                `;
+
+                let holdTimer = null;
+                let isLongPress = false;
+
+                const onPressStart = () => {
+                    isLongPress = false;
+                    holdTimer = setTimeout(() => {
+                        isLongPress = true;
+                        activateSelectMode(item.id);
+                    }, 450);
+                };
+
+                const onPressEnd = () => {
+                    clearTimeout(holdTimer);
+                };
+
+                card.addEventListener('mousedown', onPressStart);
+                card.addEventListener('touchstart', onPressStart, { passive: true });
+                card.addEventListener('mouseup', onPressEnd);
+                card.addEventListener('mouseleave', onPressEnd);
+                card.addEventListener('touchend', onPressEnd);
+                card.addEventListener('touchmove', onPressEnd);
+
+                card.addEventListener('click', () => {
+                    if (isLongPress) return;
+                    if (selectMode) {
+                        toggleItemSelection(item.id);
+                    } else {
+                        showFullCard(item, hasSnap ? snapText : null, hasSnap && snapVal < 0);
+                    }
+                });
+
+                itemsContainer.appendChild(card);
+            });
+
+            refreshSelectBar();
+        }
+
+        btnTabMonthly.addEventListener('click', () => {
+            activeTab = 'monthly';
+            btnTabMonthly.classList.add('active');
+            btnTabHistory.classList.remove('active');
+            clearSelection();
+            renderApp();
+        });
+
+        btnTabHistory.addEventListener('click', () => {
+            activeTab = 'history';
+            btnTabHistory.classList.add('active');
+            btnTabMonthly.classList.remove('active');
+            clearSelection();
+            renderApp();
+        });
+
+        function activateSelectMode(id) {
+            selectMode = true;
+            selectedSet.add(id);
+            renderApp();
+        }
+
+        function clearSelection() {
+            selectMode = false;
+            selectedSet.clear();
+            refreshSelectBar();
+            renderApp();
+        }
+
+        function toggleItemSelection(id) {
+            if (selectedSet.has(id)) {
+                selectedSet.delete(id);
+                if (selectedSet.size === 0) selectMode = false;
+            } else {
+                selectedSet.add(id);
+            }
+            renderApp();
+        }
+
+        function refreshSelectBar() {
+            if (selectMode && selectedSet.size > 0) {
+                multiSelectBar.classList.remove('hidden');
+                selectCounter.textContent = `${selectedSet.size} محدد`;
+            } else {
+                multiSelectBar.classList.add('hidden');
+            }
+        }
+
+        btnExitSelect.addEventListener('click', clearSelection);
+
+        btnSelectAll.addEventListener('click', () => {
+            const currentList = records.filter(r => activeTab === 'monthly' ? !r.archived : r.archived);
+            if (selectedSet.size === currentList.length) {
+                selectedSet.clear();
+                selectMode = false;
+            } else {
+                currentList.forEach(r => selectedSet.add(r.id));
+            }
+            renderApp();
+        });
+
+        btnSoftDelete.addEventListener('click', () => {
+            records.forEach(r => {
+                if (selectedSet.has(r.id)) r.archived = true;
+            });
+            persistRecords();
+            clearSelection();
+        });
+
+        btnHardDelete.addEventListener('click', () => {
+            records = records.filter(r => !selectedSet.has(r.id));
+            persistRecords();
+            clearSelection();
+        });
+
+        function updateSignUI(sign) {
+            chosenSign = sign;
+            if (sign === '+') {
+                signPlus.classList.add('active-plus');
+                signMinus.classList.remove('active-minus');
+            } else {
+                signMinus.classList.add('active-minus');
+                signPlus.classList.remove('active-plus');
+            }
+        }
+
+        signPlus.addEventListener('click', () => updateSignUI('+'));
+        signMinus.addEventListener('click', () => updateSignUI('-'));
+
+        floatingAddBtn.addEventListener('click', () => {
+            editTargetId = null;
+            modalHeading.textContent = 'إضافة جديدة';
+            fieldTitle.value = '';
+            fieldPrice.value = '';
+            fieldDesc.value = '';
+            updateSignUI('+');
+            editorModal.classList.remove('hidden');
+            fieldTitle.focus();
+        });
+
+        closeEditor.addEventListener('click', () => editorModal.classList.add('hidden'));
+
+        entryForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const titleVal = fieldTitle.value.trim();
+            const priceVal = parseFloat(fieldPrice.value);
+            const descVal = fieldDesc.value.trim();
+
+            if (!titleVal || isNaN(priceVal) || priceVal <= 0) return;
+
+            if (editTargetId) {
+                const item = records.find(r => r.id === editTargetId);
+                if (item) {
+                    item.title = titleVal;
+                    item.price = priceVal;
+                    item.sign = chosenSign;
+                    item.desc = descVal;
+                }
+            } else {
+                records.unshift({
+                    id: Date.now().toString(),
+                    title: titleVal,
+                    price: priceVal,
+                    sign: chosenSign,
+                    date: getFormattedDate(),
+                    desc: descVal,
+                    archived: false
+                });
+            }
+
+            persistRecords();
+            editorModal.classList.add('hidden');
+            renderApp();
+        });
+
+        function showFullCard(item, snapText, isNegSnap) {
+            viewTargetId = item.id;
+            viewTitle.textContent = item.title;
+            viewPrice.textContent = `${item.sign}${formatNumber(item.price)}`;
+            viewPrice.className = item.sign === '+' ? 'price-pos' : 'price-neg';
+            viewDate.textContent = item.date;
+
+            if (snapText !== null) {
+                viewSnapshot.innerHTML = `الرصيد وقتها: <strong dir="ltr" style="color:${isNegSnap ? '#dc2626' : '#15803d'}">${snapText}</strong>`;
+                viewSnapshot.style.display = 'block';
+            } else {
+                viewSnapshot.style.display = 'none';
+            }
+
+            viewDesc.textContent = item.desc ? item.desc : 'لا يوجد وصف.';
+            viewerModal.classList.remove('hidden');
+        }
+
+        closeViewer.addEventListener('click', () => viewerModal.classList.add('hidden'));
+
+        btnTriggerEdit.addEventListener('click', () => {
+            const item = records.find(r => r.id === viewTargetId);
+            if (!item) return;
+
+            viewerModal.classList.add('hidden');
+            editTargetId = item.id;
+            modalHeading.textContent = 'تعديل البيانات';
+            fieldTitle.value = item.title;
+            fieldPrice.value = item.price;
+            fieldDesc.value = item.desc;
+            updateSignUI(item.sign);
+            editorModal.classList.remove('hidden');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === editorModal) editorModal.classList.add('hidden');
+            if (e.target === viewerModal) viewerModal.classList.add('hidden');
+        });
+
+        renderApp();
+    </script>
+</body>
+</html>
